@@ -6,7 +6,7 @@ RUN apt-get -y update \
 
 WORKDIR /
 
-ENV NEUCBOT_GIT_SHA="50a0b5611f71bc45f59baea663825854bb13eaed"
+ENV NEUCBOT_GIT_SHA="af75d09f901e703bcfc196299b25398a08f2d91d"
 RUN git clone https://github.com/shawest/neucbot
 
 WORKDIR /neucbot
@@ -23,6 +23,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 FROM python:3.14-slim
 
 ENV SLIM_TALYS_VERSION=0.0.1
+ENV SLIM_JENDL_VERSION=0.0.1
 
 RUN apt-get -y update \
   && apt-get -y install wget
@@ -47,7 +48,13 @@ COPY --from=neucbot /neucbot/Materials/ ./Materials
 RUN wget https://github.com/neucbot-datasets/talys_slim/archive/refs/tags/v${SLIM_TALYS_VERSION}.tar.gz
 RUN tar -xvzf v${SLIM_TALYS_VERSION}.tar.gz
 RUN mv talys_slim-${SLIM_TALYS_VERSION}/TalysSlim ./Data/
-RUN rm -rf v${SLIM_TALYS_VERSION}.tar.gz talys_slim-${TALYS_VERSION}/
+RUN rm -rf v${SLIM_TALYS_VERSION}.tar.gz talys_slim-${SLIM_TALYS_VERSION}/
+
+# Download JENDL-slim data
+RUN wget https://github.com/neucbot-datasets/jendl_slim/archive/refs/tags/v${SLIM_JENDL_VERSION}.tar.gz
+RUN tar -xvzf v${SLIM_JENDL_VERSION}.tar.gz
+RUN mv jendl_slim-${SLIM_JENDL_VERSION}/JendlSlim ./Data/
+RUN rm -rf v${SLIM_JENDL_VERSION}.tar.gz jendl_slim-${SLIM_JENDL_VERSION}/
 
 # Copy over app files
 COPY ./app ./app

@@ -14,7 +14,7 @@ from neucbot.material import Composition
 from neucbot.runner import NeucbotRunner
 from neucbot.config import Config
 
-from app.models.requests import AlphaListRequest, ChainListRequest, Material
+from app.models.requests import AlphaListRequest, ChainListRequest, Material, Options
 from app.models.responses import (
     CalculationResponse,
     FetchAlphaListsResponse,
@@ -24,9 +24,14 @@ from app.models.responses import (
 
 # Config used for all web requests: json=True makes NeucbotRunner return a dict
 # rather than printing to stdout, and suppresses the tqdm progress bar.
-neucbot_config = Config({"json": True})
-data_source_class = neucbot_config.data_source_class
-neucbot_runner = NeucbotRunner(neucbot_config)
+talys_config = Config({"json": True})
+jendl_config = Config({"json": True, "data_source": "jendl"})
+
+talys_data_source = talys_config.data_source_class
+jendl_data_source = jendl_config.data_source_class
+
+talys_runner = NeucbotRunner(talys_config)
+jendl_runner = NeucbotRunner(jendl_config)
 
 
 def fetch_materials() -> FetchMaterialsResponse:
@@ -40,15 +45,20 @@ def fetch_materials() -> FetchMaterialsResponse:
     )
 
 
-def material_composition_from_request(material: Material) -> Composition:
+def material_composition_from_request(
+    material: Material, options: Options
+) -> Composition:
+    data_source_class = (
+        jendl_data_source if options.data_source == "jendl" else talys_data_source
+    )
+
     if material.isotopes:
         return Composition.from_json(
             material_json(material.isotopes), data_source_class
         )
     else:
         return Composition.from_file(
-            f"Materials/{material.name.replace(' ', '_')}.dat",
-            data_source_class
+            f"Materials/{material.name.replace(' ', '_')}.dat", data_source_class
         )
 
 
@@ -89,10 +99,13 @@ def alpha_list_from_request(alpha_list):
 def calculate_alpha_list(
     material: Material,
     alpha_list: AlphaList,
+    options: Options,
 ) -> CalculationResponse:
     """Run a neucBOT alpha list calculation."""
-    composition = material_composition_from_request(material)
+    composition = material_composition_from_request(material, options)
     alphas = alpha_list_from_request(alpha_list)
+
+    neucbot_runner = jendl_runner if options.data_source == "jendl" else talys_runner
 
     result = neucbot_runner.run(alphas, composition)
     return CalculationResponse(
@@ -123,10 +136,13 @@ def chain_list_from_request(chain_list):
 def calculate_chain_list(
     material: Material,
     chain_list: list,
+    options: Options,
 ) -> CalculationResponse:
     """Run a neucBOT decay chain calculation."""
-    composition = material_composition_from_request(material)
+    composition = material_composition_from_request(material, options)
     chain_alphas = chain_list_from_request(chain_list)
+
+    neucbot_runner = jendl_runner if options.data_source == "jendl" else talys_runner
 
     result = neucbot_runner.run(chain_alphas, composition)
 

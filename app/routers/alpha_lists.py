@@ -20,6 +20,7 @@ def calculate_alpha_list(request: AlphaListRequest):
         return neucbot_service.calculate_alpha_list(
             material=request.material,
             alpha_list=request.alpha_list,
+            options=request.options,
         )
     except Exception:
         logger.exception("alpha_lists calculation failed | request=%s", request)

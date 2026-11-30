@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field, model_validator
-from typing import Optional
+from typing import Literal, Optional
 
 
 class MaterialIsotope(BaseModel):
@@ -58,6 +58,7 @@ class AlphaListRequest(BaseModel):
     alpha_list: AlphaList = Field(
         ..., description="List of alpha energies and their probabilities, or an element"
     )
+    options: Optional[Options] = Field(..., description="Additional options")
 
     model_config = {
         "json_schema_extra": {
@@ -106,6 +107,7 @@ class ChainListRequest(BaseModel):
         ...,
         description="Map of decay chain isotopes to branching ratios, or an element of a preloaded chain",
     )
+    options: Optional[Options] = Field(..., description="Additional options")
 
     model_config = {
         "json_schema_extra": {
@@ -131,3 +133,11 @@ class ChainListRequest(BaseModel):
             ]
         }
     }
+
+
+class Options(BaseModel):
+    """Additional options that can be passed in with each request."""
+
+    data_source: Literal["talys", "jendl"] = Field(
+        "talys", description="Cross-section data source"
+    )
