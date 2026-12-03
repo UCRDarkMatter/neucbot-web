@@ -6,7 +6,7 @@ RUN apt-get -y update \
 
 WORKDIR /
 
-ENV NEUCBOT_GIT_SHA="e4ef53d8f1d99073e2eed49649b75ebc28b6fc5f"
+ENV NEUCBOT_GIT_SHA="5233909b9bed866ca2c09b5585509940fdd2ec60"
 RUN git clone https://github.com/shawest/neucbot
 
 WORKDIR /neucbot

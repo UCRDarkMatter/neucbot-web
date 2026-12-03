@@ -5,13 +5,13 @@
       <div class="col-sm-6">
         <div class="bg-light rounded p-3">
           <div class="text-secondary small">Total Neutron Yield (n/decay)</div>
-          <div class="font-monospace fs-5" x-text="result?.total_neutron_yield?.toExponential(4)"></div>
+          <div class="font-monospace fs-5" x-text="result?.total_neutron_yield?.toExponential(2)"></div>
         </div>
       </div>
       <div class="col-sm-6">
         <div class="bg-light rounded p-3">
           <div class="text-secondary small">Spectrum Integral (n/decay)</div>
-          <div class="font-monospace fs-5" x-text="result?.spectrum_integral?.toExponential(4)"></div>
+          <div class="font-monospace fs-5" x-text="result?.spectrum_integral?.toExponential(2)"></div>
         </div>
       </div>
     </div>
@@ -28,7 +28,7 @@
             <template x-for="[isotope, value] in Object.entries(result?.isotope_contributions ?? {})">
               <tr>
                 <td x-text="isotope"></td>
-                <td class="font-monospace" x-text="value.toExponential(4)"></td>
+                <td class="font-monospace" x-text="value.toExponential(2)"></td>
               </tr>
             </template>
           </tbody>
@@ -43,7 +43,7 @@
               <template x-for="[energy, value] in Object.entries(result?.neutron_spectrum ?? {})">
                 <tr>
                   <td class="font-monospace" x-text="energy"></td>
-                  <td class="font-monospace" x-text="value.toExponential(4)"></td>
+                  <td class="font-monospace" x-text="value.toExponential(2)"></td>
                 </tr>
               </template>
             </tbody>
