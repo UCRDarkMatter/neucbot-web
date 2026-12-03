@@ -1,7 +1,13 @@
 CONTAINER_NAME=neucbot-web
 
 run: build-dev
-	docker run -p 8000:8000 ${CONTAINER_NAME}:latest
+	docker run --rm -p 8000:8000 ${CONTAINER_NAME}:latest
+
+dev: build-dev
+	docker run --rm -p 8000:8000 -v $(PWD)/app:/neucbot-web/app ${CONTAINER_NAME}:latest uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+test: build-dev
+	docker run --rm -v $(PWD)/tests:/neucbot-web/tests ${CONTAINER_NAME}:latest pytest -q
 
 build-dev:
 	docker build -t ${CONTAINER_NAME} .

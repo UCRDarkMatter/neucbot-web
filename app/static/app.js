@@ -4,6 +4,7 @@ document.addEventListener('alpine:init', () => {
     return {
       availableMaterials: [],
       materialMode: 'preloaded',
+      dataSource: 'talys', // default data source
       material: '',
       isotopes: [{ symbol: '', mass_number: 0, mass_fraction: '' }],
       result: null,
@@ -28,6 +29,10 @@ document.addEventListener('alpine:init', () => {
         return this.materialMode === 'preloaded'
           ? { name: this.material }
           : { isotopes: this.isotopes };
+      },
+
+      buildOptions() {
+        return { data_source: this.dataSource };
       },
 
       async calculate() {
@@ -125,7 +130,11 @@ document.addEventListener('alpine:init', () => {
     },
 
     buildRequest() {
-      return { material: this.buildMaterial(), alpha_list: this.buildAlphaList() };
+      return {
+        material: this.buildMaterial(),
+        alpha_list: this.buildAlphaList(),
+        options: this.buildOptions(),
+      };
     },
   }));
 
@@ -161,7 +170,11 @@ document.addEventListener('alpine:init', () => {
     },
 
     buildRequest() {
-      return { material: this.buildMaterial(), chain_list: this.buildChainList() };
+      return {
+        material: this.buildMaterial(),
+        chain_list: this.buildChainList(),
+        options: this.buildOptions(),
+      };
     },
   }));
 

@@ -11,5 +11,3 @@ router = APIRouter()
 @router.get("/materials", response_model=FetchMaterialsResponse)
 def fetch_chain_lists():
     return neucbot_service.fetch_materials()
-
-

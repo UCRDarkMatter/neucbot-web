@@ -20,6 +20,7 @@ def calculate_chain_list(request: ChainListRequest):
         return neucbot_service.calculate_chain_list(
             material=request.material,
             chain_list=request.chain_list,
+            options=request.options,
         )
     except Exception:
         logger.exception("chain_lists calculation failed | request=%s", request)
